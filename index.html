@@ -101,7 +101,7 @@
               BASEBALL DATA HUB
               <span id="data-source-badge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">LIVE GAS API</span>
             </h1>
-            <p class="text-[11px] text-slate-400 hidden sm:block">Eリーグ・Wリーグ 順位表 / 個人成績 / 選手能力 / ボックススコア / 配球分析</p>
+            <p class="text-[11px] text-slate-400 hidden sm:block">Eリーグ・Wリーグ 順位表 / 個人成績 / 選手能力 / ボックススコア / 選手公示 / 配球ヒートマップ</p>
           </div>
         </div>
 
@@ -120,28 +120,34 @@
             <span class="hidden sm:inline">最新データ再取得</span>
           </button>
 
-          <button onclick="openSettingsModal()" title="API設定・生JSON確認・CSV手動読込" class="p-2 bg-navy-850 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white rounded-lg transition">
-            <i data-lucide="settings" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+          <button onclick="openSettingsModal()" title="データ状況・JSON確認・CSV手動読込" class="p-2 bg-navy-850 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white rounded-lg transition">
+            <i data-lucide="database" class="w-4 h-4 sm:w-5 sm:h-5"></i>
           </button>
         </div>
       </div>
 
-      <!-- Navigation Tabs -->
+      <!-- Navigation Tabs (7 Tabs) -->
       <nav class="flex space-x-1 overflow-x-auto pb-1 no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 border-t border-slate-800/80 pt-1">
-        <button data-tab="standings" onclick="switchTab('standings')" class="tab-btn active flex items-center gap-1.5 px-3.5 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-amber-400 text-amber-400 whitespace-nowrap transition">
+        <button data-tab="standings" onclick="switchTab('standings')" class="tab-btn active flex items-center gap-1.5 px-3 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-amber-400 text-amber-400 whitespace-nowrap transition">
           <i data-lucide="bar-chart-2" class="w-4 h-4"></i>順位表・トップ
         </button>
-        <button data-tab="batting" onclick="switchTab('batting')" class="tab-btn flex items-center gap-1.5 px-3.5 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap transition">
+        <button data-tab="batting" onclick="switchTab('batting')" class="tab-btn flex items-center gap-1.5 px-3 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap transition">
           <i data-lucide="user-check" class="w-4 h-4"></i>個人打撃成績
         </button>
-        <button data-tab="pitching" onclick="switchTab('pitching')" class="tab-btn flex items-center gap-1.5 px-3.5 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap transition">
+        <button data-tab="pitching" onclick="switchTab('pitching')" class="tab-btn flex items-center gap-1.5 px-3 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap transition">
           <i data-lucide="flame" class="w-4 h-4"></i>個人投手成績
         </button>
-        <button data-tab="games" onclick="switchTab('games')" class="tab-btn flex items-center gap-1.5 px-3.5 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap transition">
+        <button data-tab="games" onclick="switchTab('games')" class="tab-btn flex items-center gap-1.5 px-3 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap transition">
           <i data-lucide="clipboard-list" class="w-4 h-4"></i>試合結果・ボックススコア
         </button>
-        <button data-tab="condition" onclick="switchTab('condition')" class="tab-btn flex items-center gap-1.5 px-3.5 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap transition">
+        <button data-tab="analytics" onclick="switchTab('analytics')" class="tab-btn flex items-center gap-1.5 px-3 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap transition">
+          <i data-lucide="grid" class="w-4 h-4"></i>配球・コース分析
+        </button>
+        <button data-tab="condition" onclick="switchTab('condition')" class="tab-btn flex items-center gap-1.5 px-3 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap transition">
           <i data-lucide="activity" class="w-4 h-4"></i>コンディション・育成
+        </button>
+        <button data-tab="transactions" onclick="switchTab('transactions')" class="tab-btn flex items-center gap-1.5 px-3 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap transition">
+          <i data-lucide="megaphone" class="w-4 h-4"></i>選手公示
         </button>
       </nav>
     </div>
@@ -155,8 +161,16 @@
         <span id="error-banner-text">データの取得中に問題が発生しました。</span>
       </div>
       <button onclick="openSettingsModal()" class="text-xs font-bold bg-rose-600 text-white px-3 py-1.5 rounded hover:bg-rose-700 transition">
-        CSV手動読込 / API確認を開く
+        データ状況 / CSV手動読込を開く
       </button>
+    </div>
+  </div>
+
+  <!-- Info Banner (Master Data Warning) -->
+  <div id="master-info-banner" class="hidden bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5">
+    <div class="max-w-7xl mx-auto flex items-center gap-2 text-xs sm:text-sm">
+      <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0"></i>
+      <span id="master-info-text">マスタ・日別1軍登録データの取得件数が0件のため、記録DBデータから自動推定表示しています。</span>
     </div>
   </div>
 
@@ -164,7 +178,7 @@
   <div id="loading-overlay" class="fixed inset-0 bg-navy-950/70 backdrop-blur-xs z-50 flex flex-col items-center justify-center text-white">
     <div class="w-12 h-12 border-4 border-amber-400 border-t-transparent rounded-full animate-spin mb-4"></div>
     <p class="text-base font-bold tracking-wide" id="loading-text">GAS APIから最新データを取得中...</p>
-    <p class="text-xs text-slate-300 mt-1" id="loading-subtext">公式記録DBと選手マスタを同期しています</p>
+    <p class="text-xs text-slate-300 mt-1" id="loading-subtext">公式記録DBと選手マスタ・公示データを同期しています</p>
   </div>
 
   <!-- Floating Pitch Tooltip -->
@@ -484,7 +498,75 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 5: コンディション・育成状況 ==================== -->
+    <!-- ==================== TAB 5: 配球・コース分析（シーズン通算ヒートマップ＆左右別成績） ==================== -->
+    <section id="view-analytics" class="tab-view hidden space-y-5">
+      <!-- Filter & Mode Bar -->
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold text-base text-slate-900 flex items-center gap-2">
+              <span class="w-1.5 h-5 bg-purple-600 rounded-full"></span>
+              シーズン通算 配球・コース別ヒートマップ ＆ 左右別成績（1球ログ分析）
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5" id="an-source-note">pitch_log テーブルの全投球データを集計してコース適性・球種別成績・左右別スプリットを可視化します</p>
+          </div>
+
+          <!-- Mode Switcher: Batter vs Pitcher -->
+          <div class="inline-flex rounded-lg bg-slate-100 p-1 border border-slate-200">
+            <button id="an-mode-batting" onclick="setAnalyticsMode('batting')" class="px-3.5 py-1.5 rounded-md text-xs font-black bg-blue-600 text-white shadow-xs transition">
+              ⚾ 打者分析（ホットゾーン・対左右投手）
+            </button>
+            <button id="an-mode-pitching" onclick="setAnalyticsMode('pitching')" class="px-3.5 py-1.5 rounded-md text-xs font-black text-slate-600 hover:text-slate-900 transition">
+              🔥 投手分析（配球分布・球種別・対左右打者）
+            </button>
+          </div>
+        </div>
+
+        <!-- Selectors Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2.5 border-t border-slate-100">
+          <!-- League Filter -->
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">リーグ絞り込み</label>
+            <select id="an-league-filter" onchange="onAnalyticsFilterChange(true)" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-bold">
+              <option value="ALL">全リーグ</option>
+              <option value="E">Eリーグ</option>
+              <option value="W">Wリーグ</option>
+            </select>
+          </div>
+
+          <!-- Team Filter -->
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">球団絞り込み</label>
+            <select id="an-team-filter" onchange="onAnalyticsFilterChange(true)" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-bold">
+              <option value="ALL">全球団</option>
+            </select>
+          </div>
+
+          <!-- Target Player Select -->
+          <div>
+            <label id="an-player-label" class="block text-[11px] font-bold text-slate-500 mb-1">分析対象選手（球数順）</label>
+            <select id="an-player-select" onchange="renderAnalyticsDashboard()" class="w-full bg-blue-50/60 border border-blue-300 rounded-lg px-3 py-1.5 text-sm font-black text-slate-900">
+              <option value="">読込中...</option>
+            </select>
+          </div>
+
+          <!-- Opponent Handedness Filter -->
+          <div>
+            <label id="an-opp-hand-label" class="block text-[11px] font-bold text-slate-500 mb-1">対戦投手 利き腕フィルタ</label>
+            <select id="an-opp-hand-filter" onchange="renderAnalyticsDashboard()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-bold">
+              <option value="ALL">すべて（対右・対左）</option>
+              <option value="R">対 右投手 / 右打者</option>
+              <option value="L">対 左投手 / 左打者</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Analytics Body -->
+      <div id="an-main-content" class="space-y-6"></div>
+    </section>
+
+    <!-- ==================== TAB 6: コンディション・育成状況 ==================== -->
     <section id="view-condition" class="tab-view hidden space-y-4">
       <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -539,9 +621,111 @@
       </div>
     </section>
 
+    <!-- ==================== TAB 7: 選手公示（1軍・2軍異動） ==================== -->
+    <section id="view-transactions" class="tab-view hidden space-y-5">
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold text-base text-slate-900 flex items-center gap-2">
+              <span class="w-1.5 h-5 bg-rose-600 rounded-full"></span>
+              出場選手登録・登録抹消（NPB公式風 選手公示ボード）
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5" id="tx-source-note">日別1軍登録データの前日比から1軍昇格・2軍降格を自動抽出します</p>
+          </div>
+
+          <div class="inline-flex rounded-lg bg-slate-100 p-1 border border-slate-200">
+            <button id="tx-lg-ALL" onclick="setTransactionLeague('ALL')" class="px-3 py-1 rounded-md text-xs font-bold bg-navy-900 text-white shadow-xs transition">
+              全リーグ
+            </button>
+            <button id="tx-lg-E" onclick="setTransactionLeague('E')" class="px-3 py-1 rounded-md text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+              Eリーグ
+            </button>
+            <button id="tx-lg-W" onclick="setTransactionLeague('W')" class="px-3 py-1 rounded-md text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+              Wリーグ
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-slate-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="tx-prev-date-btn" onclick="stepTransactionDate(1)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 disabled:opacity-40 text-xs font-bold text-slate-700">
+              ◀ 前日
+            </button>
+            <select id="tx-date-select" onchange="renderTransactionsView()" class="bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-bold text-slate-900 focus:outline-none focus:border-blue-500">
+              <option value="">日付読込中...</option>
+            </select>
+            <button id="tx-next-date-btn" onclick="stepTransactionDate(-1)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 disabled:opacity-40 text-xs font-bold text-slate-700">
+              翌日 ▶
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <label for="tx-team-filter" class="text-xs font-bold text-slate-500">球団:</label>
+            <select id="tx-team-filter" onchange="renderTransactionsView()" class="bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-medium focus:outline-none focus:border-blue-500">
+              <option value="ALL">全球団</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="tx-summary-bar" class="bg-navy-900 text-white rounded-xl px-5 py-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3"></div>
+
+      <div id="tx-boards-wrapper" class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-gradient-to-r from-rose-700 to-rose-900 text-white px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-white text-rose-800 text-[11px] font-black">1軍昇格</span>
+              <h3 class="font-bold text-sm sm:text-base tracking-wide">出場選手登録</h3>
+            </div>
+            <span id="tx-reg-count" class="text-xs font-mono font-bold bg-black/25 px-2.5 py-0.5 rounded">0名</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-left border-collapse whitespace-nowrap">
+              <thead class="bg-rose-50/70 text-rose-950 border-b border-rose-200 font-bold text-xs">
+                <tr>
+                  <th class="py-2.5 px-3">球団</th>
+                  <th class="py-2.5 px-2.5 text-center">区分</th>
+                  <th class="py-2.5 px-2.5">役割</th>
+                  <th class="py-2.5 px-3">選手名</th>
+                  <th class="py-2.5 px-2 text-right">年齢</th>
+                  <th class="py-2.5 px-3">備考・状態</th>
+                </tr>
+              </thead>
+              <tbody id="tx-reg-tbody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-gradient-to-r from-slate-700 to-navy-900 text-white px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-sky-300 text-navy-950 text-[11px] font-black">2軍降格</span>
+              <h3 class="font-bold text-sm sm:text-base tracking-wide">出場選手登録抹消</h3>
+            </div>
+            <span id="tx-dereg-count" class="text-xs font-mono font-bold bg-black/25 px-2.5 py-0.5 rounded">0名</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-left border-collapse whitespace-nowrap">
+              <thead class="bg-slate-100 text-slate-700 border-b border-slate-300 font-bold text-xs">
+                <tr>
+                  <th class="py-2.5 px-3">球団</th>
+                  <th class="py-2.5 px-2.5 text-center">区分</th>
+                  <th class="py-2.5 px-2.5">前役割</th>
+                  <th class="py-2.5 px-3">選手名</th>
+                  <th class="py-2.5 px-2 text-right">年齢</th>
+                  <th class="py-2.5 px-3">抹消理由・状態</th>
+                </tr>
+              </thead>
+              <tbody id="tx-dereg-tbody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
-  <!-- ==================== MODAL 1: 選手詳細（二刀流切替タブ＋ID/複合キー分離対応） ==================== -->
+  <!-- ==================== MODAL 1: 選手詳細 ==================== -->
   <div id="player-modal" onclick="if(event.target===this) closePlayerModal()" class="fixed inset-0 bg-navy-950/70 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 sm:p-6">
     <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-slate-200">
       <div class="bg-navy-900 text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3 shrink-0">
@@ -559,7 +743,10 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <!-- Two-way Player Mode Switcher (Auto-shown if player has both Batting & Pitching records/masters) -->
+          <button id="pm-jump-analytics-btn" onclick="jumpToPlayerAnalytics()" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold flex items-center gap-1 transition shadow-xs">
+            <i data-lucide="grid" class="w-3.5 h-3.5"></i> 配球・コース分析
+          </button>
+
           <div id="pm-twoway-switcher" class="hidden inline-flex rounded-lg bg-slate-800 p-1 border border-slate-700">
             <button id="pm-tab-batting" onclick="switchPlayerModalMode('batting')" class="px-3 py-1 rounded-md text-xs font-bold transition">
               ⚾ 野手データ
@@ -579,48 +766,37 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 2: 設定・デバッグ・CSV手動読込 ==================== -->
+  <!-- ==================== MODAL 2: データ状況・デバッグ・CSV手動読込 ==================== -->
   <div id="settings-modal" onclick="if(event.target===this) closeSettingsModal()" class="fixed inset-0 bg-navy-950/70 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 sm:p-6">
     <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden">
       <div class="bg-navy-900 text-white px-5 py-4 flex items-center justify-between">
         <h3 class="font-bold text-base flex items-center gap-2">
-          <i data-lucide="database" class="w-5 h-5 text-amber-400"></i> データ接続設定・デバッグ・CSV手動インポート
+          <i data-lucide="database" class="w-5 h-5 text-amber-400"></i> データ同期状況・デバッグ・CSV手動インポート
         </h3>
         <button onclick="closeSettingsModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <div class="p-5 overflow-y-auto space-y-6 text-sm">
+      <div class="p-5 overflow-y-auto space-y-5 text-sm">
         <div class="space-y-2">
-          <label class="font-bold text-slate-700 block">接続先 GAS API エンドポイント</label>
-          <div class="flex gap-2">
-            <input type="text" id="settings-gas-url" class="flex-grow bg-slate-100 border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono text-slate-700" />
-            <button onclick="updateGasUrlAndReload()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2 rounded-lg text-xs shrink-0">
-              保存して再取得
-            </button>
-          </div>
-          <p class="text-xs text-slate-500">※CORSプリフライト回避のためカスタムヘッダーなし（Simple GET Request）で通信します。</p>
-        </div>
-
-        <div class="space-y-2">
-          <div class="font-bold text-slate-700">現在メモリに読み込まれているテーブル件数（13記録シート＋2選手マスタ）</div>
+          <div class="font-bold text-slate-700">現在メモリに読み込まれているテーブル件数</div>
           <div id="settings-table-counts" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
         </div>
 
-        <div class="space-y-2">
+        <div class="space-y-2 pt-2 border-t border-slate-200">
           <label class="font-bold text-slate-700 block">ローカルCSVファイル（UTF-8）手動ドラッグ＆ドロップ読み込み</label>
-          <div id="csv-dropzone" class="border-2 border-dashed border-slate-300 hover:border-blue-500 bg-slate-50 rounded-xl p-6 text-center cursor-pointer transition">
-            <i data-lucide="upload-cloud" class="w-8 h-8 text-blue-500 mx-auto mb-2"></i>
+          <div id="csv-dropzone" class="border-2 border-dashed border-slate-300 hover:border-blue-500 bg-slate-50 rounded-xl p-5 text-center cursor-pointer transition">
+            <i data-lucide="upload-cloud" class="w-7 h-7 text-blue-500 mx-auto mb-1.5"></i>
             <p class="font-bold text-slate-700">ここにCSVファイルをドロップ、またはクリックして選択（複数ファイル可）</p>
-            <p class="text-xs text-slate-500 mt-1"><code>games.csv</code>, <code>投手マスタ.csv</code>, <code>野手マスタ.csv</code> 等に対応</p>
+            <p class="text-xs text-slate-500 mt-1"><code>games.csv</code>, <code>pitch_log.csv</code>, <code>投手マスタ.csv</code>, <code>野手マスタ.csv</code>, <code>日別1軍登録.csv</code> 等に対応</p>
             <input type="file" id="csv-file-input" accept=".csv" multiple class="hidden" />
           </div>
         </div>
 
-        <div class="space-y-2">
+        <div class="space-y-2 pt-2 border-t border-slate-200">
           <div class="flex items-center justify-between">
-            <label class="font-bold text-slate-700">API生レスポンス / 内部JSONプレビュー（先頭抜粋）</label>
+            <label class="font-bold text-slate-700">API通信ログ / 内部JSONプレビュー（先頭抜粋）</label>
             <span id="settings-fetch-log" class="text-xs text-slate-500 font-mono"></span>
           </div>
           <pre id="settings-json-preview" class="bg-navy-950 text-emerald-300 p-3 rounded-lg text-xs font-mono overflow-x-auto max-h-48 leading-relaxed">データ未取得</pre>
@@ -631,7 +807,7 @@
 
   <script>
     // =========================================================================
-    // 1. リーグ定義 ＆ グローバル設定・状態管理
+    // 1. リーグ定義 ＆ 埋め込みGASエンドポイント・グローバル状態管理
     // =========================================================================
     const LEAGUES = {
       E: {
@@ -669,8 +845,9 @@
       return '';
     }
 
-    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbyITDSHtyg10I_pin4970vVRDM8q7O5Ebt-U3lg3hpuN0WhwrGU0W_a4GOH_zisTycJ/exec";
-    let GAS_URL = localStorage.getItem('baseball_hub_gas_url') || DEFAULT_GAS_URL;
+    // ★ GAS エンドポイントURL（ソースコード直接埋め込み）
+    const RECORD_GAS_URL = "https://script.google.com/macros/s/AKfycbyITDSHtyg10I_pin4970vVRDM8q7O5Ebt-U3lg3hpuN0WhwrGU0W_a4GOH_zisTycJ/exec";
+    const MASTER_GAS_URL = "https://script.google.com/macros/s/AKfycbzhFptjc9twQaKXd41b2Yd7gjZjMOj2K-Hr2o2kpjAtTb9BRSclrko72unrAjC1q_VW/exec";
 
     const TABLE_NAMES = [
       'games', 'team_game', 'team_inning_score',
@@ -678,17 +855,16 @@
       'batting_season', 'batting_season_team',
       'pitching_season', 'pitching_season_team',
       'team_season', 'player_development_game', 'tactics_log_game',
-      'pitcher_master', 'batter_master'
+      'pitcher_master', 'batter_master', 'daily_roster'
     ];
 
     const DB = {};
     TABLE_NAMES.forEach(t => DB[t] = []);
 
-    // 選手一意識別レジストリ（ID優先 ＋ 複合キーフォールバック）
     const PlayerRegistry = {
-      batterByTeamName: new Map(),   // "愛知::キュレット" -> masterObj
-      pitcherByTeamName: new Map(),  // "愛知::クリストファー" -> masterObj
-      masterById: new Map()          // "B_001" | "P_001" -> { type, master }
+      batterByTeamName: new Map(),
+      pitcherByTeamName: new Map(),
+      masterById: new Map()
     };
 
     let fetchLogMessages = [];
@@ -698,6 +874,7 @@
     let leaderLeague = 'E';
     let batLeague = 'ALL';
     let pitLeague = 'ALL';
+    let txLeague = 'ALL';
 
     let batScope = 'total';
     let batRegOnly = true;
@@ -709,7 +886,16 @@
 
     let selectedGameId = null;
 
-    // 現在開いている選手モーダルのコンテキスト
+    // 配球・コース分析タブの状態
+    let analyticsMode = 'batting';
+    let analyticsHeatmapMetric = 'rate';
+
+    let computedTransactionsCache = {
+      datesDesc: [],
+      byDate: new Map(),
+      sourceMode: 'daily_roster'
+    };
+
     let currentModalContext = {
       playerName: '',
       teamHint: '',
@@ -719,8 +905,22 @@
     };
 
     // =========================================================================
-    // 2. 選手一意識別エンジン（マスタID照合 ＋ 複合キーフォールバック）
+    // 2. 日付正規化 ＆ 選手一意識別エンジン（ID照合 ＋ 複合キーフォールバック）
     // =========================================================================
+    function normalizeDateSlash(rawDate, defaultYear = '2025') {
+      const s = strVal(rawDate).replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+      if (!s) return '';
+
+      let m = s.match(/^(\d{4})[\/\-年\.]\s*(\d{1,2})[\/\-月\.]\s*(\d{1,2})/);
+      if (m) {
+        return `${m[1]}/${String(Number(m[2])).padStart(2, '0')}/${String(Number(m[3])).padStart(2, '0')}`;
+      }
+      m = s.match(/^(\d{1,2})[\/\-月\.]\s*(\d{1,2})/);
+      if (m) {
+        return `${defaultYear}/${String(Number(m[1])).padStart(2, '0')}/${String(Number(m[2])).padStart(2, '0')}`;
+      }
+      return s;
+    }
 
     function getTeamListFromField(teamField) {
       return strVal(teamField).split('/').map(s => s.trim()).filter(Boolean);
@@ -734,7 +934,6 @@
       return recList.some(rt => targetList.includes(rt));
     }
 
-    // マスタテーブルからID辞書を構築し、全記録テーブルへ一意な _uid を付与する
     function buildPlayerIdentityIndex() {
       PlayerRegistry.batterByTeamName.clear();
       PlayerRegistry.pitcherByTeamName.clear();
@@ -764,7 +963,6 @@
         if (pid) PlayerRegistry.masterById.set(pid, { type: 'pitching', master: m });
       });
 
-      // 各レコードに一意ID(_uid)を自動付与
       ['batting_game', 'batting_season', 'batting_season_team'].forEach(tName => {
         DB[tName].forEach(r => {
           r._uid = resolvePlayerUid(r['選手名'], 'batting', r['チーム'], r['選手ID']);
@@ -783,12 +981,25 @@
         r._type = type;
         r._uid = resolvePlayerUid(r['選手名'], type, r['チーム'], r['選手ID']);
       });
+
+      DB.daily_roster.forEach(r => {
+        const isPit = strVal(r['区分']).includes('投手') || strVal(r['選手ID']).startsWith('P_');
+        const type = isPit ? 'pitching' : 'batting';
+        r._type = type;
+        r._normDate = normalizeDateSlash(r['日付']);
+        r._uid = resolvePlayerUid(r['選手名'], type, r['球団'] ?? r['チーム'], r['選手ID']);
+      });
+
+      DB.pitch_log.forEach(p => {
+        const batterName = strVal(p['打者名'] ?? p['打者']);
+        const offTeam = strVal(p['攻撃チーム']);
+        const pitcherName = strVal(p['投手名'] ?? p['投手']);
+        const defTeam = strVal(p['守備チーム']);
+        p._batterUid = batterName ? resolvePlayerUid(batterName, 'batting', offTeam) : '';
+        p._pitcherUid = pitcherName ? resolvePlayerUid(pitcherName, 'pitching', defTeam) : '';
+      });
     }
 
-    /**
-     * 第1段階：明示的な選手ID または マスタ(球団::選手名)照合で "ID:P_001" / "ID:B_001" を返す
-     * 第2段階（フォールバック）：マスタ未登録時は "KEY:球団::選手名::区分" を生成して返す
-     */
     function resolvePlayerUid(playerName, type, teamField = '', explicitId = '') {
       const cleanId = strVal(explicitId);
       if (cleanId) return `ID:${cleanId}`;
@@ -806,7 +1017,6 @@
       return `KEY:${primaryTeam}::${cleanName}::${type}`;
     }
 
-    // 選手マスタオブジェクトを取得（球団一致を厳密に優先）
     function findPlayerMaster(playerName, type, teamHint = '') {
       const cleanName = strVal(playerName);
       const teams = getTeamListFromField(teamHint);
@@ -818,7 +1028,6 @@
         if (hit) return hit;
       }
 
-      // teamHintが空の場合のみ名前単独検索を許可（別球団の別人誤爆を防止）
       if (teams.length === 0) {
         return list.find(r => strVal(r['選手名']) === cleanName) || null;
       }
@@ -839,6 +1048,7 @@
       const clean = String(rawName).trim().replace(/\.csv$/i, '');
       if (clean === '投手マスタ' || clean.toLowerCase() === 'pitcher_master') return 'pitcher_master';
       if (clean === '野手マスタ' || clean.toLowerCase() === 'batter_master') return 'batter_master';
+      if (clean.includes('1軍登録') || clean.includes('一軍登録') || clean.toLowerCase() === 'daily_roster') return 'daily_roster';
       return clean.toLowerCase();
     }
 
@@ -911,8 +1121,9 @@
     }
 
     async function loadAllData(isManualRefresh = false) {
-      showLoading(true, 'GAS APIから最新データを取得中...', '公式記録DBと選手マスタを同期しています');
+      showLoading(true, 'GAS APIから最新データを取得中...', '公式記録DBと選手マスタ・公示データを同期しています');
       hideErrorBanner();
+      hideMasterInfoBanner();
       const refreshIcon = document.getElementById('refresh-icon');
       if (refreshIcon) refreshIcon.classList.add('animate-spin');
 
@@ -920,33 +1131,64 @@
       fetchLogMessages = [];
 
       try {
-        logFetch(`GET ${GAS_URL}`);
-        const response = await fetch(GAS_URL, { method: 'GET', redirect: 'follow' });
-        if (!response.ok) throw new Error(`HTTPステータスエラー: ${response.status}`);
+        logFetch(`GET RecordDB: ${RECORD_GAS_URL}`);
+        const recordTask = fetch(RECORD_GAS_URL, { method: 'GET', redirect: 'follow' })
+          .then(async res => {
+            if (!res.ok) throw new Error(`記録DB HTTPエラー: ${res.status}`);
+            return res.json();
+          });
 
-        const text = await response.text();
-        let json;
-        try {
-          json = JSON.parse(text);
-        } catch (parseErr) {
-          throw new Error('レスポンスのJSON解析に失敗しました。');
+        const mUrl = new URL(MASTER_GAS_URL);
+        mUrl.searchParams.set('action', 'getHubMasterData');
+        logFetch(`GET MasterDB: ${mUrl.toString()}`);
+        const masterTask = fetch(mUrl.toString(), { method: 'GET', redirect: 'follow' })
+          .then(async res => {
+            if (!res.ok) throw new Error(`マスタDB HTTPエラー: ${res.status}`);
+            return res.json();
+          })
+          .catch(mErr => {
+            logFetch(`マスタDB取得警告: ${mErr.message}`);
+            return { _error: mErr.message };
+          });
+
+        const [recordJson, masterJson] = await Promise.all([recordTask, masterTask]);
+
+        const recCount = ingestPayload(recordJson);
+        logFetch(`記録DB認識: ${recCount}テーブル`);
+
+        let masCount = 0;
+        if (masterJson && !masterJson._error) {
+          masCount = ingestPayload(masterJson);
+          logFetch(`マスタDB認識: ${masCount}テーブル`);
         }
 
-        updateJsonPreview(json);
-        const count = ingestPayload(json);
-        logFetch(`一括取得完了: ${count}テーブル認識`);
+        updateJsonPreview({
+          logs: fetchLogMessages,
+          record_db_sample: recordJson?.data?.games?.slice(0, 2) || [],
+          master_db_counts: {
+            batter_master: DB.batter_master.length,
+            pitcher_master: DB.pitcher_master.length,
+            daily_roster: DB.daily_roster.length
+          }
+        });
 
         const totalRows = Object.values(DB).reduce((acc, arr) => acc + arr.length, 0);
         if (totalRows === 0) {
           throw new Error('有効な野球データレコードが0件でした。GASのデプロイ設定を確認してください。');
         }
 
-        setDataSourceBadge('LIVE GAS API', 'emerald');
+        if (DB.batter_master.length === 0 && DB.pitcher_master.length === 0 && DB.daily_roster.length === 0) {
+          showMasterInfoBanner('マスタ・日別1軍登録データの取得件数が0件のため、記録DBデータから自動推定表示しています。');
+          setDataSourceBadge('LIVE (記録DBのみ)', 'emerald');
+        } else {
+          setDataSourceBadge('LIVE (記録＋マスタ)', 'emerald');
+        }
+
         initializeAppAfterDataLoad();
       } catch (err) {
         console.error(err);
         logFetch(`エラー: ${err.message}`);
-        showErrorBanner(`API取得エラー: ${err.message}（右上の設定アイコンからCSV手動読込が可能です）`);
+        showErrorBanner(`API取得エラー: ${err.message}（右上のデータ状況アイコンからCSV手動読込が可能です）`);
         setDataSourceBadge('OFFLINE / ERROR', 'rose');
         initializeAppAfterDataLoad();
       } finally {
@@ -1003,6 +1245,7 @@
 
       if (importedTables.length > 0) {
         hideErrorBanner();
+        hideMasterInfoBanner();
         setDataSourceBadge('LOCAL CSV', 'amber');
         updateJsonPreview({ imported_csv: importedTables });
         initializeAppAfterDataLoad();
@@ -1135,17 +1378,14 @@
       return Array.from(set).sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
     }
 
-    // 打撃成績集計（ID / 複合キー単位で集計し、別球団の同姓同名を統合しない）
     function getComputedBattingStats(scope = 'total') {
       const sourceTable = scope === 'team' ? DB.batting_season_team : DB.batting_season;
       const filteredSource = filterBySeason(sourceTable);
       let baseRows = [];
 
-      // 累計シートが存在し、かつ同姓同名混在が起きていない場合はそれを利用（ただし同名複数チームが1行に誤合算されていないか検証）
       const hasSuspiciousMerge = filteredSource.some(r => {
         const teams = getTeamListFromField(r['チーム']);
         if (teams.length <= 1) return false;
-        // マスタ上で別々の球団に同名野手が複数存在する場合は誤合算とみなして再計算へフォールバック
         const matchedMasters = teams.map(t => PlayerRegistry.batterByTeamName.get(`${t}::${strVal(r['選手名'])}`)).filter(Boolean);
         return matchedMasters.length >= 2;
       });
@@ -1236,7 +1476,6 @@
       });
     }
 
-    // 投手成績集計（ID / 複合キー単位で集計し、別球団の同姓同名を統合しない）
     function getComputedPitchingStats(scope = 'total') {
       const sourceTable = scope === 'team' ? DB.pitching_season_team : DB.pitching_season;
       const filteredSource = filterBySeason(sourceTable);
@@ -1475,10 +1714,874 @@
     }
 
     // =========================================================================
-    // 5. UIレンダリング：初期化・ナビゲーション
+    // 5. 配球・コース分析エンジン（pitch_log シーズン通算集計）
+    // =========================================================================
+    function classifyPitchEvent(p) {
+      const call = strVal(p['ゾーン判定'] ?? p['判定']);
+      const res = strVal(p['プレイ結果'] ?? p['結果']);
+      const classCol = strVal(p['打席結果分類_分析用']);
+      const isComplete = toNum(p['打席完了フラグ'], 0) === 1;
+
+      const isSwingMiss = res.includes('空振り') || p['打撃反応'] === '空振り';
+      const isFoul = res.includes('ファウル') || call.includes('ファウル');
+      const isLookingStrike = !isSwingMiss && !isFoul && (call.includes('ストライク') || res.includes('見逃し'));
+      const isBall = call.includes('ボール') || res.includes('四球') || res.includes('死球');
+
+      let isAb = false;
+      let isHit = false;
+      let isDouble = false;
+      let isTriple = false;
+      let isHr = false;
+      let isWalkOrHbp = false;
+      let isStrikeout = false;
+      let isSac = false;
+
+      if (isComplete || res !== '') {
+        if (res.includes('本塁打') || classCol === '本塁打') {
+          isAb = true; isHit = true; isHr = true;
+        } else if (res.includes('三塁打') || classCol === '三塁打') {
+          isAb = true; isHit = true; isTriple = true;
+        } else if (res.includes('二塁打') || classCol === '二塁打') {
+          isAb = true; isHit = true; isDouble = true;
+        } else if (res.includes('安打') || res.includes('ヒット') || classCol === '単打') {
+          isAb = true; isHit = true;
+        } else if (res.includes('四球') || res.includes('死球') || classCol === '四球' || classCol === '死球') {
+          isWalkOrHbp = true;
+        } else if (res.includes('犠') || classCol === '犠飛' || classCol === '犠打') {
+          isSac = true;
+        } else if (res.includes('三振') || classCol === '三振') {
+          isAb = true; isStrikeout = true;
+        } else if (
+          res.includes('ゴロ') || res.includes('フライ') || res.includes('ライナー') ||
+          res.includes('併殺') || res.includes('凡打') || res.includes('失策') || res.includes('エラー') || res.includes('野選') ||
+          classCol === '凡打' || classCol === '併殺打' || classCol === '失策出塁'
+        ) {
+          isAb = true;
+        }
+      }
+
+      return {
+        isSwingMiss,
+        isFoul,
+        isLookingStrike,
+        isBall,
+        isAb,
+        isHit,
+        isDouble,
+        isTriple,
+        isHr,
+        isWalkOrHbp,
+        isStrikeout,
+        isSac
+      };
+    }
+
+    function getSeasonPitchLogs() {
+      if (DB.pitch_log.length === 0) return [];
+      if (currentSeason === 'ALL') return DB.pitch_log;
+
+      const seasonGameIds = new Set(
+        DB.games.filter(g => strVal(g.season) === currentSeason).map(g => strVal(g.game_id))
+      );
+      if (seasonGameIds.size === 0) return DB.pitch_log;
+      return DB.pitch_log.filter(p => seasonGameIds.has(strVal(p.game_id)));
+    }
+
+    function getPitcherHandMap() {
+      const map = new Map();
+      DB.pitcher_master.forEach(m => {
+        const name = strVal(m['選手名']);
+        const team = strVal(m['球団'] ?? m['チーム']);
+        const hand = strVal(m['利き腕']).includes('左') ? 'L' : 'R';
+        if (name && team) map.set(`${team}::${name}`, hand);
+        if (name && !map.has(name)) map.set(name, hand);
+      });
+      return map;
+    }
+
+    function setAnalyticsMode(mode) {
+      analyticsMode = mode;
+      const btnBat = document.getElementById('an-mode-batting');
+      const btnPit = document.getElementById('an-mode-pitching');
+      if (mode === 'batting') {
+        btnBat.className = 'px-3.5 py-1.5 rounded-md text-xs font-black bg-blue-600 text-white shadow-xs transition';
+        btnPit.className = 'px-3.5 py-1.5 rounded-md text-xs font-black text-slate-600 hover:text-slate-900 transition';
+        document.getElementById('an-opp-hand-label').textContent = '対戦投手 利き腕フィルタ';
+      } else {
+        btnPit.className = 'px-3.5 py-1.5 rounded-md text-xs font-black bg-indigo-600 text-white shadow-xs transition';
+        btnBat.className = 'px-3.5 py-1.5 rounded-md text-xs font-black text-slate-600 hover:text-slate-900 transition';
+        document.getElementById('an-opp-hand-label').textContent = '対戦打者 打席左右フィルタ';
+      }
+      onAnalyticsFilterChange(true);
+    }
+
+    function setAnalyticsHeatmapMetric(metric) {
+      analyticsHeatmapMetric = metric;
+      renderAnalyticsDashboard();
+    }
+
+    function jumpToPlayerAnalytics() {
+      const { playerName, teamHint, activeType } = currentModalContext;
+      closePlayerModal();
+      switchTab('analytics');
+      setAnalyticsMode(activeType);
+
+      const lg = getTeamLeague(teamHint);
+      if (lg === 'E' || lg === 'W') {
+        document.getElementById('an-league-filter').value = lg;
+      } else {
+        document.getElementById('an-league-filter').value = 'ALL';
+      }
+      populateTeamDropdownByLeague('an-team-filter', document.getElementById('an-league-filter').value);
+
+      const primaryTeam = strVal(teamHint).split('/')[0].trim();
+      const teamSel = document.getElementById('an-team-filter');
+      if (primaryTeam && Array.from(teamSel.options).some(o => o.value === primaryTeam)) {
+        teamSel.value = primaryTeam;
+      }
+      onAnalyticsFilterChange(true);
+
+      const pSel = document.getElementById('an-player-select');
+      const targetUid = resolvePlayerUid(playerName, activeType, primaryTeam);
+      if (Array.from(pSel.options).some(o => o.value === targetUid)) {
+        pSel.value = targetUid;
+      } else {
+        teamSel.value = 'ALL';
+        onAnalyticsFilterChange(true);
+        if (Array.from(pSel.options).some(o => o.value === targetUid)) {
+          pSel.value = targetUid;
+        }
+      }
+      renderAnalyticsDashboard();
+    }
+
+    function onAnalyticsFilterChange(rebuildPlayerOptions = false) {
+      const lg = document.getElementById('an-league-filter').value;
+      if (rebuildPlayerOptions) {
+        populateTeamDropdownByLeague('an-team-filter', lg);
+      }
+
+      const team = document.getElementById('an-team-filter').value;
+      const pSel = document.getElementById('an-player-select');
+      const prevVal = pSel.value;
+
+      const logs = getSeasonPitchLogs();
+      const candidateMap = new Map();
+
+      logs.forEach(p => {
+        if (analyticsMode === 'batting') {
+          const name = strVal(p['打者名'] ?? p['打者']);
+          const t = strVal(p['攻撃チーム']);
+          if (!name || !t) return;
+          if (lg !== 'ALL' && getTeamLeague(t) !== lg) return;
+          if (team !== 'ALL' && t !== team) return;
+          const uid = p._batterUid || resolvePlayerUid(name, 'batting', t);
+          if (!candidateMap.has(uid)) {
+            candidateMap.set(uid, { uid, name, team: t, pitches: 0 });
+          }
+          candidateMap.get(uid).pitches += 1;
+        } else {
+          const name = strVal(p['投手名'] ?? p['投手']);
+          const t = strVal(p['守備チーム']);
+          if (!name || !t) return;
+          if (lg !== 'ALL' && getTeamLeague(t) !== lg) return;
+          if (team !== 'ALL' && t !== team) return;
+          const uid = p._pitcherUid || resolvePlayerUid(name, 'pitching', t);
+          if (!candidateMap.has(uid)) {
+            candidateMap.set(uid, { uid, name, team: t, pitches: 0 });
+          }
+          candidateMap.get(uid).pitches += 1;
+        }
+      });
+
+      const list = Array.from(candidateMap.values()).sort((a, b) => b.pitches - a.pitches);
+      pSel.innerHTML = '';
+
+      if (list.length === 0) {
+        pSel.innerHTML = '<option value="">対象データなし</option>';
+      } else {
+        list.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c.uid;
+          opt.textContent = `${c.name}（${c.team}・${c.pitches}球）`;
+          pSel.appendChild(opt);
+        });
+        if (prevVal && list.some(c => c.uid === prevVal)) {
+          pSel.value = prevVal;
+        }
+      }
+
+      renderAnalyticsDashboard();
+    }
+
+    function renderAnalyticsDashboard() {
+      const container = document.getElementById('an-main-content');
+      const logs = getSeasonPitchLogs();
+
+      if (logs.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-xl border border-slate-200 p-12 text-center space-y-2">
+            <i data-lucide="database" class="w-10 h-10 text-slate-300 mx-auto"></i>
+            <p class="font-bold text-slate-600">1球プレイログ（pitch_log）がまだ蓄積されていません</p>
+            <p class="text-xs text-slate-400">試合データが公式記録DBへ送信されると、シーズン通算のコース別ヒートマップと左右別成績が自動生成されます。</p>
+          </div>`;
+        lucide.createIcons();
+        return;
+      }
+
+      const selectedUid = document.getElementById('an-player-select').value;
+      const oppHandFilter = document.getElementById('an-opp-hand-filter').value;
+
+      if (!selectedUid) {
+        container.innerHTML = `<div class="bg-white rounded-xl border border-slate-200 p-10 text-center text-sm text-slate-400">分析対象の選手を選択してください</div>`;
+        return;
+      }
+
+      const pitcherHandMap = getPitcherHandMap();
+
+      const playerAllPitches = logs.filter(p => {
+        if (analyticsMode === 'batting') {
+          return (p._batterUid || resolvePlayerUid(p['打者名'] ?? p['打者'], 'batting', p['攻撃チーム'])) === selectedUid;
+        } else {
+          return (p._pitcherUid || resolvePlayerUid(p['投手名'] ?? p['投手'], 'pitching', p['守備チーム'])) === selectedUid;
+        }
+      });
+
+      if (playerAllPitches.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-xl border border-slate-200 p-10 text-center text-sm text-slate-400">該当選手の投球ログがありません</div>`;
+        return;
+      }
+
+      const sample = playerAllPitches[0];
+      const playerName = analyticsMode === 'batting' ? strVal(sample['打者名'] ?? sample['打者']) : strVal(sample['投手名'] ?? sample['投手']);
+      const playerTeam = analyticsMode === 'batting' ? strVal(sample['攻撃チーム']) : strVal(sample['守備チーム']);
+      const master = findPlayerMaster(playerName, analyticsMode, playerTeam);
+
+      let isLeftGrid = false;
+      if (analyticsMode === 'batting') {
+        const masterBat = master ? strVal(master['打席']) : strVal(sample['打席左右']);
+        isLeftGrid = masterBat.includes('左');
+      } else {
+        isLeftGrid = (oppHandFilter === 'L');
+      }
+
+      const splits = {
+        ALL: createEmptySplitBucket('通算（全体）'),
+        R: createEmptySplitBucket(analyticsMode === 'batting' ? '対 右投手' : '対 右打者'),
+        L: createEmptySplitBucket(analyticsMode === 'batting' ? '対 左投手' : '対 左打者')
+      };
+
+      const grid = Array.from({ length: 5 }, () =>
+        Array.from({ length: 5 }, () => ({
+          pitches: 0, swings: 0, whiffs: 0, ab: 0, hits: 0, hr: 0, bb: 0, so: 0
+        }))
+      );
+
+      const pitchTypeMap = new Map();
+      let filteredPitchCount = 0;
+
+      playerAllPitches.forEach(p => {
+        const ev = classifyPitchEvent(p);
+
+        let oppHand = 'R';
+        if (analyticsMode === 'batting') {
+          const pitName = strVal(p['投手名'] ?? p['投手']);
+          const defTeam = strVal(p['守備チーム']);
+          oppHand = pitcherHandMap.get(`${defTeam}::${pitName}`) || pitcherHandMap.get(pitName) || 'R';
+        } else {
+          const batSide = strVal(p['打席左右']);
+          oppHand = batSide.includes('左') ? 'L' : 'R';
+        }
+
+        accumulateSplit(splits.ALL, ev);
+        if (oppHand === 'L') accumulateSplit(splits.L, ev);
+        else accumulateSplit(splits.R, ev);
+
+        if (oppHandFilter !== 'ALL' && oppHand !== oppHandFilter) return;
+        filteredPitchCount++;
+
+        const courseRaw = strVal(p['結果コース正規化'] ?? p['結果コース']);
+        const g = parseCourseToGrid(courseRaw, isLeftGrid);
+        const cell = grid[g.row][g.col];
+        cell.pitches += 1;
+        if (ev.isSwingMiss || ev.isFoul || (ev.isAb && !ev.isStrikeout)) cell.swings += 1;
+        if (ev.isSwingMiss) cell.whiffs += 1;
+        if (ev.isAb) cell.ab += 1;
+        if (ev.isHit) cell.hits += 1;
+        if (ev.isHr) cell.hr += 1;
+        if (ev.isWalkOrHbp) cell.bb += 1;
+        if (ev.isStrikeout) cell.so += 1;
+
+        const ptName = strVal((p['結果球種'] ?? p['実球種']) || '不明');
+        const vel = toNum(p['球速(km/h)'] ?? p['球速'], 0);
+        if (!pitchTypeMap.has(ptName)) {
+          pitchTypeMap.set(ptName, {
+            name: ptName, pitches: 0, velSum: 0, velCount: 0, maxVel: 0,
+            whiffs: 0, ab: 0, hits: 0, hr: 0, so: 0
+          });
+        }
+        const ptAcc = pitchTypeMap.get(ptName);
+        ptAcc.pitches += 1;
+        if (vel > 0) {
+          ptAcc.velSum += vel;
+          ptAcc.velCount += 1;
+          if (vel > ptAcc.maxVel) ptAcc.maxVel = vel;
+        }
+        if (ev.isSwingMiss) ptAcc.whiffs += 1;
+        if (ev.isAb) ptAcc.ab += 1;
+        if (ev.isHit) ptAcc.hits += 1;
+        if (ev.isHr) ptAcc.hr += 1;
+        if (ev.isStrikeout) ptAcc.so += 1;
+      });
+
+      const heatmapSvgHtml = buildSeasonHeatmapSVG(grid, filteredPitchCount, isLeftGrid, analyticsMode, analyticsHeatmapMetric);
+      const splitTableHtml = buildLeftRightSplitTable(splits, analyticsMode);
+      const pitchTypeTableHtml = buildPitchTypeStatsTable(pitchTypeMap, filteredPitchCount, analyticsMode);
+
+      const metricButtons = [
+        { id: 'rate', label: analyticsMode === 'batting' ? 'コース別打率' : 'コース別被打率' },
+        { id: 'count', label: '投球数・割合' },
+        { id: 'whiff', label: '空振り率' },
+        { id: 'hr', label: analyticsMode === 'batting' ? '本塁打分布' : '被本塁打分布' }
+      ].map(m => {
+        const active = analyticsHeatmapMetric === m.id;
+        return `<button onclick="setAnalyticsHeatmapMetric('${m.id}')" class="px-2.5 py-1 rounded text-xs font-bold transition ${active ? 'bg-navy-900 text-white shadow-2xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${m.label}</button>`;
+      }).join('');
+
+      const profDesc = analyticsMode === 'batting'
+        ? `${master?.['打席'] || strVal(sample['打席左右']) || ''} ${master?.['年齢'] ? `/ ${master['年齢']}歳` : ''}`
+        : `${master?.['利き腕'] || ''} ${master?.['起用方法'] ? `/ ${master['起用方法']}` : ''} ${master?.['年齢'] ? `/ ${master['年齢']}歳` : ''}`;
+
+      container.innerHTML = `
+        <div class="bg-navy-900 text-white rounded-xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+          <div class="flex items-center gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                ${renderLeagueBadge(getTeamLeague(playerTeam))}
+                <span class="text-xs font-bold text-amber-400">${escapeHtml(playerTeam)}</span>
+                <span class="text-xs text-slate-300">${escapeHtml(profDesc)}</span>
+              </div>
+              <h3 class="text-lg font-black mt-0.5">${escapeHtml(playerName)} のシーズン配球・コース分析</h3>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs bg-slate-800 px-3 py-1.5 rounded-lg font-mono">
+              分析対象投球数: <strong class="text-amber-400">${filteredPitchCount}</strong> 球
+            </span>
+            <button onclick="openPlayerModal('${escapeAttr(playerName)}', '${analyticsMode}', '${escapeAttr(playerTeam)}')" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-bold">
+              選手詳細モーダルを開く
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 shadow-xs p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+              <h4 class="font-bold text-sm text-slate-900">5×5 コース別ヒートマップ</h4>
+              <div class="flex flex-wrap gap-1">${metricButtons}</div>
+            </div>
+            <div class="flex justify-center py-1">
+              ${heatmapSvgHtml}
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 space-y-5">
+            ${splitTableHtml}
+            ${pitchTypeTableHtml}
+          </div>
+        </div>
+      `;
+
+      lucide.createIcons();
+    }
+
+    function createEmptySplitBucket(label) {
+      return { label, pitches: 0, ab: 0, hits: 0, d2: 0, d3: 0, hr: 0, bb: 0, so: 0, sac: 0, whiffs: 0 };
+    }
+
+    function accumulateSplit(bucket, ev) {
+      bucket.pitches += 1;
+      if (ev.isSwingMiss) bucket.whiffs += 1;
+      if (ev.isAb) bucket.ab += 1;
+      if (ev.isHit) bucket.hits += 1;
+      if (ev.isDouble) bucket.d2 += 1;
+      if (ev.isTriple) bucket.d3 += 1;
+      if (ev.isHr) bucket.hr += 1;
+      if (ev.isWalkOrHbp) bucket.bb += 1;
+      if (ev.isStrikeout) bucket.so += 1;
+      if (ev.isSac) bucket.sac += 1;
+    }
+
+    function buildSeasonHeatmapSVG(grid, totalPitches, isLeftGrid, mode, metric) {
+      const svgW = 320;
+      const svgH = 320;
+      const padTop = 28;
+      const padBottom = 24;
+      const padSide = 30;
+      const gridW = svgW - padSide * 2;
+      const gridH = svgH - padTop - padBottom;
+      const cellW = gridW / 5;
+      const cellH = gridH / 5;
+
+      let cellsSvg = '';
+
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 5; c++) {
+          const cell = grid[r][c];
+          const x = padSide + c * cellW;
+          const y = padTop + r * cellH;
+          const isStrikeZone = (r >= 1 && r <= 3 && c >= 1 && c <= 3);
+
+          let fillColor = isStrikeZone ? '#f8fafc' : '#f1f5f9';
+          let textColor = '#334155';
+          let mainText = '-';
+          let subText = cell.pitches > 0 ? `${cell.pitches}球` : '';
+
+          if (metric === 'rate') {
+            if (cell.ab > 0) {
+              const avg = cell.hits / cell.ab;
+              mainText = formatRate(avg, false);
+              subText = `${cell.hits}-${cell.ab}`;
+              if (mode === 'batting') {
+                if (avg >= 0.350) { fillColor = '#dc2626'; textColor = '#ffffff'; }
+                else if (avg >= 0.280) { fillColor = '#f97316'; textColor = '#ffffff'; }
+                else if (avg >= 0.220) { fillColor = '#fde047'; textColor = '#0f172a'; }
+                else if (avg >= 0.150) { fillColor = '#bae6fd'; textColor = '#0f172a'; }
+                else { fillColor = '#3b82f6'; textColor = '#ffffff'; }
+              } else {
+                if (avg >= 0.330) { fillColor = '#e11d48'; textColor = '#ffffff'; }
+                else if (avg >= 0.260) { fillColor = '#fb923c'; textColor = '#ffffff'; }
+                else if (avg >= 0.200) { fillColor = '#fef08a'; textColor = '#0f172a'; }
+                else if (avg >= 0.120) { fillColor = '#7dd3fc'; textColor = '#0f172a'; }
+                else { fillColor = '#1d4ed8'; textColor = '#ffffff'; }
+              }
+            } else if (cell.pitches > 0) {
+              mainText = '.---';
+              subText = `${cell.pitches}球`;
+            }
+          } else if (metric === 'count') {
+            if (cell.pitches > 0 && totalPitches > 0) {
+              const pct = (cell.pitches / totalPitches) * 100;
+              mainText = `${pct.toFixed(0)}%`;
+              subText = `${cell.pitches}球`;
+              if (pct >= 10) { fillColor = '#1e40af'; textColor = '#ffffff'; }
+              else if (pct >= 7) { fillColor = '#3b82f6'; textColor = '#ffffff'; }
+              else if (pct >= 4) { fillColor = '#93c5fd'; textColor = '#0f172a'; }
+              else { fillColor = '#dbeafe'; textColor = '#1e3a8a'; }
+            }
+          } else if (metric === 'whiff') {
+            if (cell.pitches > 0) {
+              const whiffPct = (cell.whiffs / cell.pitches) * 100;
+              mainText = `${whiffPct.toFixed(0)}%`;
+              subText = `${cell.whiffs}/${cell.pitches}`;
+              if (whiffPct >= 25) { fillColor = '#059669'; textColor = '#ffffff'; }
+              else if (whiffPct >= 15) { fillColor = '#34d399'; textColor = '#064e3b'; }
+              else if (whiffPct >= 8) { fillColor = '#a7f3d0'; textColor = '#064e3b'; }
+              else { fillColor = '#f1f5f9'; textColor = '#475569'; }
+            }
+          } else if (metric === 'hr') {
+            if (cell.hr > 0) {
+              mainText = `${cell.hr}本`;
+              subText = `${cell.hits}安打`;
+              fillColor = cell.hr >= 3 ? '#be185d' : cell.hr === 2 ? '#ec4899' : '#f9a8d4';
+              textColor = cell.hr >= 2 ? '#ffffff' : '#831843';
+            } else if (cell.pitches > 0) {
+              mainText = '0';
+              subText = `${cell.pitches}球`;
+            }
+          }
+
+          cellsSvg += `
+            <g>
+              <rect x="${x}" y="${y}" width="${cellW}" height="${cellH}" fill="${fillColor}" stroke="#cbd5e1" stroke-width="1" />
+              <text x="${x + cellW / 2}" y="${y + cellH / 2 - 1}" text-anchor="middle" font-size="11.5" font-weight="900" fill="${textColor}" font-family="Roboto Mono, monospace">${escapeHtml(mainText)}</text>
+              ${subText ? `<text x="${x + cellW / 2}" y="${y + cellH / 2 + 12}" text-anchor="middle" font-size="9" font-weight="600" fill="${textColor}" opacity="0.88" font-family="Roboto Mono, monospace">${escapeHtml(subText)}</text>` : ''}
+            </g>
+          `;
+        }
+      }
+
+      const szX = padSide + cellW;
+      const szY = padTop + cellH;
+      const szW = cellW * 3;
+      const szH = cellH * 3;
+      const strikeBoxSvg = `<rect x="${szX}" y="${szY}" width="${szW}" height="${szH}" fill="none" stroke="#0f172a" stroke-width="2.6" />`;
+
+      const leftLabel = isLeftGrid ? '外角' : '内角';
+      const rightLabel = isLeftGrid ? '内角' : '外角';
+      const viewNote = isLeftGrid ? '左打席基準' : '右打席基準';
+
+      const labelsSvg = `
+        <text x="${svgW / 2}" y="17" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">高め（${viewNote}）</text>
+        <text x="${svgW / 2}" y="${svgH - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">低め / ホームベース</text>
+        <text x="14" y="${svgH / 2}" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b" transform="rotate(-90 14 ${svgH / 2})">${leftLabel}</text>
+        <text x="${svgW - 14}" y="${svgH / 2}" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b" transform="rotate(90 ${svgW - 14} ${svgH / 2})">${rightLabel}</text>
+      `;
+
+      return `
+        <svg width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}" class="rounded-xl border border-slate-200 shadow-2xs bg-white">
+          ${cellsSvg}
+          ${strikeBoxSvg}
+          ${labelsSvg}
+        </svg>
+      `;
+    }
+
+    function buildLeftRightSplitTable(splits, mode) {
+      const rows = [splits.ALL, splits.R, splits.L].map((s, idx) => {
+        const avgStr = formatRate(s.ab > 0 ? s.hits / s.ab : null, s.ab === 0);
+        const singles = Math.max(0, s.hits - s.d2 - s.d3 - s.hr);
+        const tb = singles + s.d2 * 2 + s.d3 * 3 + s.hr * 4;
+        const obpDenom = s.ab + s.bb + s.sac;
+        const obpVal = obpDenom > 0 ? (s.hits + s.bb) / obpDenom : null;
+        const slgVal = s.ab > 0 ? tb / s.ab : null;
+        const opsVal = (obpVal !== null && slgVal !== null) ? (obpVal + slgVal) : null;
+        const whiffPct = s.pitches > 0 ? ((s.whiffs / s.pitches) * 100).toFixed(1) + '%' : '-';
+
+        const rowBg = idx === 0 ? 'bg-slate-50/80 font-bold' : 'bg-white';
+        const rateColCls = mode === 'batting' ? 'text-blue-700' : 'text-indigo-700';
+
+        return `
+          <tr class="${rowBg} hover:bg-blue-50/40">
+            <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(s.label)}</td>
+            <td class="py-2.5 px-2.5 text-right num">${s.pitches}</td>
+            <td class="py-2.5 px-2.5 text-right num font-black ${rateColCls}">${avgStr}</td>
+            <td class="py-2.5 px-2.5 text-right num">${s.ab}</td>
+            <td class="py-2.5 px-2.5 text-right num font-bold">${s.hits}</td>
+            <td class="py-2.5 px-2.5 text-right num font-bold text-rose-600">${s.hr}</td>
+            <td class="py-2.5 px-2.5 text-right num">${s.so}</td>
+            <td class="py-2.5 px-2.5 text-right num">${s.bb}</td>
+            <td class="py-2.5 px-2.5 text-right num font-bold">${formatRate(opsVal, opsVal === null)}</td>
+            <td class="py-2.5 px-2.5 text-right num text-slate-600">${whiffPct}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const title = mode === 'batting' ? '対投手 利き腕別（左右別）打撃成績' : '対打者 打席左右別 投球成績';
+      const rateHeader = mode === 'batting' ? '打率' : '被打率';
+      const opsHeader = mode === 'batting' ? 'OPS' : '被OPS';
+
+      return `
+        <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="bg-slate-100 px-4 py-2.5 border-b border-slate-200 font-bold text-xs text-slate-800 flex items-center justify-between">
+            <span>${title}</span>
+            <span class="text-[11px] text-slate-500 font-normal">※1球ログ集計値</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse whitespace-nowrap">
+              <thead class="bg-navy-900 text-white">
+                <tr>
+                  <th class="py-2 px-3">対戦区分</th>
+                  <th class="py-2 px-2.5 text-right">投球数</th>
+                  <th class="py-2 px-2.5 text-right">${rateHeader}</th>
+                  <th class="py-2 px-2.5 text-right">打数</th>
+                  <th class="py-2 px-2.5 text-right">安打</th>
+                  <th class="py-2 px-2.5 text-right">本塁打</th>
+                  <th class="py-2 px-2.5 text-right">三振</th>
+                  <th class="py-2 px-2.5 text-right">四死球</th>
+                  <th class="py-2 px-2.5 text-right">${opsHeader}</th>
+                  <th class="py-2 px-2.5 text-right">空振り率</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">${rows}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildPitchTypeStatsTable(pitchTypeMap, totalPitches, mode) {
+      const list = Array.from(pitchTypeMap.values()).sort((a, b) => b.pitches - a.pitches);
+      if (list.length === 0) return '';
+
+      const rows = list.map(pt => {
+        const sharePct = totalPitches > 0 ? ((pt.pitches / totalPitches) * 100).toFixed(1) + '%' : '-';
+        const avgVel = pt.velCount > 0 ? (pt.velSum / pt.velCount).toFixed(1) : '-';
+        const maxVel = pt.maxVel > 0 ? pt.maxVel : '-';
+        const whiffPct = pt.pitches > 0 ? ((pt.whiffs / pt.pitches) * 100).toFixed(1) + '%' : '-';
+        const avgStr = formatRate(pt.ab > 0 ? pt.hits / pt.ab : null, pt.ab === 0);
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(pt.name)}</td>
+            <td class="py-2.5 px-2.5 text-right num font-bold">${pt.pitches}</td>
+            <td class="py-2.5 px-2.5 text-right num text-slate-600">${sharePct}</td>
+            <td class="py-2.5 px-2.5 text-right num">${avgVel !== '-' ? `${avgVel}km` : '-'}</td>
+            <td class="py-2.5 px-2.5 text-right num text-slate-600">${maxVel !== '-' ? `${maxVel}km` : '-'}</td>
+            <td class="py-2.5 px-2.5 text-right num font-bold text-emerald-700">${whiffPct}</td>
+            <td class="py-2.5 px-2.5 text-right num font-black">${avgStr}</td>
+            <td class="py-2.5 px-2.5 text-right num">${pt.ab}</td>
+            <td class="py-2.5 px-2.5 text-right num">${pt.hits}</td>
+            <td class="py-2.5 px-2.5 text-right num text-rose-600 font-bold">${pt.hr}</td>
+            <td class="py-2.5 px-2.5 text-right num">${pt.so}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const title = mode === 'batting' ? '球種別 打撃成績（対球種スプリット）' : '球種別 投球データ・空振り率・被打率';
+      const rateHeader = mode === 'batting' ? '打率' : '被打率';
+
+      return `
+        <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="bg-slate-100 px-4 py-2.5 border-b border-slate-200 font-bold text-xs text-slate-800">${title}</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse whitespace-nowrap">
+              <thead class="bg-slate-800 text-white">
+                <tr>
+                  <th class="py-2 px-3">球種</th>
+                  <th class="py-2 px-2.5 text-right">球数</th>
+                  <th class="py-2 px-2.5 text-right">割合</th>
+                  <th class="py-2 px-2.5 text-right">平均球速</th>
+                  <th class="py-2 px-2.5 text-right">MAX</th>
+                  <th class="py-2 px-2.5 text-right">空振り率</th>
+                  <th class="py-2 px-2.5 text-right">${rateHeader}</th>
+                  <th class="py-2 px-2.5 text-right">打数</th>
+                  <th class="py-2 px-2.5 text-right">安打</th>
+                  <th class="py-2 px-2.5 text-right">本塁打</th>
+                  <th class="py-2 px-2.5 text-right">三振</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">${rows}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. 選手公示（1軍・2軍異動）自動差分判定エンジン
+    // =========================================================================
+    function buildDailyTransactionsIndex() {
+      computedTransactionsCache = {
+        datesDesc: [],
+        byDate: new Map(),
+        sourceMode: 'daily_roster'
+      };
+
+      const latestDevByUid = new Map();
+      const gameDateMap = {};
+      DB.games.forEach(g => { gameDateMap[strVal(g.game_id)] = normalizeDateSlash(g['試合日']); });
+
+      DB.player_development_game.forEach(r => {
+        const uid = r._uid;
+        if (!uid) return;
+        const d = gameDateMap[strVal(r.game_id)] || normalizeDateSlash(r.game_id);
+        const prev = latestDevByUid.get(uid);
+        if (!prev || d.localeCompare(prev._d) >= 0) {
+          latestDevByUid.set(uid, { ...r, _d: d });
+        }
+      });
+
+      const enrichPlayerEntry = (entry, isPromotion, isOpeningDay) => {
+        const master = findPlayerMaster(entry.name, entry.type, entry.team);
+        const dev = latestDevByUid.get(entry.uid);
+
+        const playerId = master ? strVal(master['選手ID']) : '';
+        const age = master ? strVal(master['年齢']) : (dev ? strVal(dev['年齢']) : '-');
+        const injuryStatus = master ? strVal(master['怪我状態']) : '';
+        const injuryDays = master ? toNum(master['離脱日数'], 0) : 0;
+        const fatigue = master && master['疲労'] !== '' ? toNum(master['疲労'], 0) : (dev ? toNum(dev['疲労_後'], 0) : 0);
+        const awakening = master ? strVal(master['覚醒状態']) : (dev ? strVal(dev['覚醒状態_後']) : '通常');
+
+        const badges = [];
+        if (isPromotion) {
+          if (isOpeningDay) {
+            badges.push({ text: '✨ 開幕1軍登録', cls: 'bg-amber-100 text-amber-900 border-amber-300' });
+          } else {
+            badges.push({ text: '⬆ 1軍昇格', cls: 'bg-rose-100 text-rose-800 border-rose-200' });
+          }
+          if (awakening === '覚醒中' || awakening === '急成長') {
+            badges.push({ text: `🔥 ${awakening}`, cls: 'bg-pink-100 text-pink-800 border-pink-300' });
+          }
+        } else {
+          if (injuryStatus && injuryStatus !== 'なし' && injuryStatus !== '-') {
+            badges.push({
+              text: `🏥 負傷抹消 (${injuryStatus}${injuryDays > 0 ? `・残${injuryDays}日` : ''})`,
+              cls: 'bg-rose-100 text-rose-900 border-rose-300 font-bold'
+            });
+          } else if (fatigue >= 70) {
+            badges.push({ text: `🔋 疲労・再調整 (疲労${fatigue})`, cls: 'bg-amber-100 text-amber-900 border-amber-300' });
+          } else {
+            badges.push({ text: '⬇ 登録抹消・再調整', cls: 'bg-slate-200 text-slate-700 border-slate-300' });
+          }
+        }
+
+        return {
+          ...entry,
+          league: getTeamLeague(entry.team),
+          playerId,
+          age: age || '-',
+          badges
+        };
+      };
+
+      if (DB.daily_roster.length > 0) {
+        computedTransactionsCache.sourceMode = 'daily_roster';
+
+        const byDateRows = new Map();
+        DB.daily_roster.forEach(r => {
+          const d = r._normDate || normalizeDateSlash(r['日付']);
+          if (!d) return;
+          if (currentSeason !== 'ALL' && !d.startsWith(currentSeason)) return;
+
+          if (!byDateRows.has(d)) byDateRows.set(d, []);
+          byDateRows.get(d).push(r);
+        });
+
+        const sortedDatesAsc = Array.from(byDateRows.keys()).sort((a, b) => a.localeCompare(b));
+        let prevActiveMap = new Map();
+
+        sortedDatesAsc.forEach((dateStr, idx) => {
+          const rows = byDateRows.get(dateStr) || [];
+          const currActiveMap = new Map();
+          const explicitDeregMap = new Map();
+
+          rows.forEach(r => {
+            const team = strVal(r['球団'] ?? r['チーム']);
+            const name = strVal(r['選手名']);
+            if (!team || !name) return;
+
+            const isPit = strVal(r['区分']).includes('投手') || r._type === 'pitching';
+            const type = isPit ? 'pitching' : 'batting';
+            const uid = r._uid || resolvePlayerUid(name, type, team, r['選手ID']);
+            const status = strVal(r['登録ステータス']);
+            const role = strVal(r['ベンチ優先役割']);
+
+            const entry = {
+              uid, team, name, type,
+              roleLabel: isPit ? '投手' : '野手',
+              benchRole: role || '-'
+            };
+
+            if (status === '1軍' || status === '一軍' || status === '1軍登録' || status === '登録') {
+              currActiveMap.set(uid, entry);
+            } else if (status === '2軍' || status === '二軍' || status === '抹消') {
+              explicitDeregMap.set(uid, entry);
+            }
+          });
+
+          const isOpeningDay = idx === 0;
+          const registered = [];
+          const deregistered = [];
+
+          currActiveMap.forEach((entry, uid) => {
+            if (!prevActiveMap.has(uid)) {
+              registered.push(enrichPlayerEntry(entry, true, isOpeningDay));
+            }
+          });
+
+          if (!isOpeningDay) {
+            prevActiveMap.forEach((prevEntry, uid) => {
+              if (!currActiveMap.has(uid)) {
+                const currInfo = explicitDeregMap.get(uid) || prevEntry;
+                deregistered.push(enrichPlayerEntry({
+                  ...prevEntry,
+                  benchRole: prevEntry.benchRole !== '-' ? prevEntry.benchRole : currInfo.benchRole
+                }, false, false));
+              }
+            });
+          }
+
+          const sortFn = (a, b) => a.league.localeCompare(b.league) || a.team.localeCompare(b.team) || a.roleLabel.localeCompare(b.roleLabel) || a.name.localeCompare(b.name);
+          registered.sort(sortFn);
+          deregistered.sort(sortFn);
+
+          computedTransactionsCache.byDate.set(dateStr, {
+            date: dateStr,
+            prevDate: idx > 0 ? sortedDatesAsc[idx - 1] : null,
+            isOpeningDay,
+            registered,
+            deregistered
+          });
+
+          prevActiveMap = currActiveMap;
+        });
+
+        computedTransactionsCache.datesDesc = [...sortedDatesAsc].reverse();
+        return;
+      }
+
+      if (DB.player_development_game.length > 0) {
+        computedTransactionsCache.sourceMode = 'player_development_game';
+        const byDateRows = new Map();
+
+        DB.player_development_game.forEach(r => {
+          const gid = strVal(r.game_id);
+          const d = gameDateMap[gid] || normalizeDateSlash(gid.slice(0, 8));
+          if (!d) return;
+          if (currentSeason !== 'ALL' && !d.startsWith(currentSeason)) return;
+          if (!byDateRows.has(d)) byDateRows.set(d, []);
+          byDateRows.get(d).push(r);
+        });
+
+        const sortedDatesAsc = Array.from(byDateRows.keys()).sort((a, b) => a.localeCompare(b));
+        let prevActiveMap = new Map();
+
+        sortedDatesAsc.forEach((dateStr, idx) => {
+          const rows = byDateRows.get(dateStr) || [];
+          const currActiveMap = new Map();
+
+          rows.forEach(r => {
+            const team = strVal(r['チーム']);
+            const name = strVal(r['選手名']);
+            const work = strVal(r['稼働区分']);
+            if (!team || !name) return;
+
+            const isPit = strVal(r['対象シート']).includes('投手') || r._type === 'pitching';
+            const type = isPit ? 'pitching' : 'batting';
+            const uid = r._uid || resolvePlayerUid(name, type, team, r['選手ID']);
+
+            const isFirstTeam = work.includes('1軍') || work.includes('一軍') || work === '出場' || work.includes('ベンチ') || work.includes('ブルペン');
+            if (isFirstTeam) {
+              currActiveMap.set(uid, {
+                uid, team, name, type,
+                roleLabel: isPit ? '投手' : '野手',
+                benchRole: work || '-'
+              });
+            }
+          });
+
+          const isOpeningDay = idx === 0;
+          const registered = [];
+          const deregistered = [];
+
+          currActiveMap.forEach((entry, uid) => {
+            if (!prevActiveMap.has(uid)) {
+              registered.push(enrichPlayerEntry(entry, true, isOpeningDay));
+            }
+          });
+
+          if (!isOpeningDay) {
+            prevActiveMap.forEach((prevEntry, uid) => {
+              if (!currActiveMap.has(uid)) {
+                deregistered.push(enrichPlayerEntry(prevEntry, false, false));
+              }
+            });
+          }
+
+          const sortFn = (a, b) => a.league.localeCompare(b.league) || a.team.localeCompare(b.team) || a.name.localeCompare(b.name);
+          registered.sort(sortFn);
+          deregistered.sort(sortFn);
+
+          computedTransactionsCache.byDate.set(dateStr, {
+            date: dateStr,
+            prevDate: idx > 0 ? sortedDatesAsc[idx - 1] : null,
+            isOpeningDay,
+            registered,
+            deregistered
+          });
+
+          prevActiveMap = currActiveMap;
+        });
+
+        computedTransactionsCache.datesDesc = [...sortedDatesAsc].reverse();
+      }
+    }
+
+    // =========================================================================
+    // 7. UIレンダリング：初期化・ナビゲーション
     // =========================================================================
     function initializeAppAfterDataLoad() {
-      // ★ マスタID ＋ 複合キーフォールバック辞書を構築
       buildPlayerIdentityIndex();
 
       const seasons = getAvailableSeasons();
@@ -1555,6 +2658,8 @@
       populateTeamDropdownByLeague('pit-team-filter', pitLeague);
       populateTeamDropdownByLeague('game-team-filter', 'ALL');
       populateTeamDropdownByLeague('cond-team-filter', 'ALL');
+      populateTeamDropdownByLeague('tx-team-filter', txLeague);
+      populateTeamDropdownByLeague('an-team-filter', 'ALL');
 
       const dateSet = new Set();
       filterBySeason(DB.games).forEach(g => { if (g['試合日']) dateSet.add(strVal(g['試合日'])); });
@@ -1572,11 +2677,16 @@
     }
 
     function refreshAllViews() {
+      buildDailyTransactionsIndex();
+      populateTransactionDateSelect();
+
       renderStandingsAndDashboard();
       renderBattingTable();
       renderPitchingTable();
       renderGamesList();
+      onAnalyticsFilterChange(false);
       renderConditionTable();
+      renderTransactionsView();
       lucide.createIcons();
     }
 
@@ -1599,7 +2709,203 @@
     }
 
     // =========================================================================
-    // 6. タブ1：順位表・ダッシュボード描画
+    // 8. タブ7：選手公示（1軍・2軍異動）描画
+    // =========================================================================
+    function populateTransactionDateSelect() {
+      const sel = document.getElementById('tx-date-select');
+      if (!sel) return;
+      const prev = sel.value;
+      const dates = computedTransactionsCache.datesDesc;
+
+      if (dates.length === 0) {
+        sel.innerHTML = '<option value="">登録データなし</option>';
+        return;
+      }
+
+      sel.innerHTML = '';
+      dates.forEach(d => {
+        const info = computedTransactionsCache.byDate.get(d);
+        const tag = info?.isOpeningDay ? '（開幕登録）' : `（登録${info?.registered.length || 0} / 抹消${info?.deregistered.length || 0}）`;
+        const opt = document.createElement('option');
+        opt.value = d;
+        opt.textContent = `${d} ${tag}`;
+        sel.appendChild(opt);
+      });
+
+      const allOpt = document.createElement('option');
+      allOpt.value = 'ALL_HISTORY';
+      allOpt.textContent = '全日程の異動履歴一覧';
+      sel.appendChild(allOpt);
+
+      if (prev && (dates.includes(prev) || prev === 'ALL_HISTORY')) {
+        sel.value = prev;
+      } else {
+        sel.value = dates[0];
+      }
+    }
+
+    function setTransactionLeague(lg) {
+      txLeague = lg;
+      ['ALL', 'E', 'W'].forEach(id => {
+        const btn = document.getElementById(`tx-lg-${id}`);
+        if (!btn) return;
+        if (id === lg) {
+          const bg = id === 'E' ? 'bg-sky-600 text-white' : id === 'W' ? 'bg-rose-600 text-white' : 'bg-navy-900 text-white';
+          btn.className = `px-3 py-1 rounded-md text-xs font-bold shadow-xs transition ${bg}`;
+        } else {
+          btn.className = 'px-3 py-1 rounded-md text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        }
+      });
+      populateTeamDropdownByLeague('tx-team-filter', lg);
+      renderTransactionsView();
+    }
+
+    function stepTransactionDate(deltaIdx) {
+      const sel = document.getElementById('tx-date-select');
+      const dates = computedTransactionsCache.datesDesc;
+      if (!sel || dates.length === 0) return;
+
+      const curIdx = dates.indexOf(sel.value);
+      if (curIdx === -1) {
+        sel.value = dates[0];
+      } else {
+        const nextIdx = curIdx + deltaIdx;
+        if (nextIdx >= 0 && nextIdx < dates.length) {
+          sel.value = dates[nextIdx];
+        }
+      }
+      renderTransactionsView();
+    }
+
+    function renderTransactionsView() {
+      const noteEl = document.getElementById('tx-source-note');
+      const summaryEl = document.getElementById('tx-summary-bar');
+      const dateSel = document.getElementById('tx-date-select');
+      const teamFilter = document.getElementById('tx-team-filter').value;
+      const prevBtn = document.getElementById('tx-prev-date-btn');
+      const nextBtn = document.getElementById('tx-next-date-btn');
+
+      const dates = computedTransactionsCache.datesDesc;
+      if (computedTransactionsCache.sourceMode === 'daily_roster') {
+        noteEl.textContent = '別スプレッドシート「日別1軍登録」の前日比差分より1軍昇格・2軍降格を自動抽出しています';
+      } else {
+        noteEl.textContent = '※日別1軍登録シート未取得のため、育成ログ（player_development_game）の稼働区分変化から自動推定しています';
+      }
+
+      if (dates.length === 0) {
+        summaryEl.innerHTML = `<div class="text-sm font-bold text-slate-300">表示できる公示・登録データがありません</div>`;
+        document.getElementById('tx-reg-tbody').innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">データがありません</td></tr>`;
+        document.getElementById('tx-dereg-tbody').innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">データがありません</td></tr>`;
+        prevBtn.disabled = true;
+        nextBtn.disabled = true;
+        return;
+      }
+
+      const selectedVal = dateSel.value || dates[0];
+      const curIdx = dates.indexOf(selectedVal);
+      prevBtn.disabled = (curIdx === -1 || curIdx >= dates.length - 1);
+      nextBtn.disabled = (curIdx <= 0);
+
+      const applyFilters = (list) => {
+        return list.filter(item => {
+          if (txLeague !== 'ALL' && item.league !== txLeague) return false;
+          if (teamFilter !== 'ALL' && item.team !== teamFilter) return false;
+          return true;
+        });
+      };
+
+      let regList = [];
+      let deregList = [];
+      let headerTitle = '';
+      let subNote = '';
+
+      if (selectedVal === 'ALL_HISTORY') {
+        headerTitle = '全日程 出場選手登録・抹消 履歴一覧';
+        subNote = `全${dates.length}日程分の異動履歴を日付降順で表示`;
+        dates.forEach(d => {
+          const dayObj = computedTransactionsCache.byDate.get(d);
+          if (!dayObj || dayObj.isOpeningDay) return;
+          applyFilters(dayObj.registered).forEach(item => regList.push({ ...item, _txDate: d }));
+          applyFilters(dayObj.deregistered).forEach(item => deregList.push({ ...item, _txDate: d }));
+        });
+      } else {
+        const dayObj = computedTransactionsCache.byDate.get(selectedVal);
+        if (dayObj) {
+          regList = applyFilters(dayObj.registered);
+          deregList = applyFilters(dayObj.deregistered);
+          headerTitle = dayObj.isOpeningDay
+            ? `${dayObj.date} 開幕出場選手登録（1軍登録一覧）`
+            : `${dayObj.date} 出場選手登録および登録抹消`;
+          subNote = dayObj.prevDate
+            ? `比較基準日: ${dayObj.prevDate} との差分`
+            : 'シーズン初日のため1軍登録選手一覧を表示しています';
+        }
+      }
+
+      const lgLabel = txLeague === 'ALL' ? '全リーグ' : `${txLeague}リーグ`;
+      summaryEl.innerHTML = `
+        <div>
+          <div class="text-xs text-amber-400 font-bold tracking-wider">NPB STYLE ROSTER TRANSACTIONS ｜ ${escapeHtml(lgLabel)}</div>
+          <div class="text-base sm:text-lg font-black mt-0.5">${escapeHtml(headerTitle)}</div>
+          <div class="text-[11px] text-slate-300 mt-0.5">${escapeHtml(subNote)}</div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="bg-rose-600/30 border border-rose-400/40 px-3.5 py-2 rounded-lg text-center">
+            <div class="text-[10px] text-rose-200 font-bold">出場選手登録</div>
+            <div class="text-lg font-black num text-white">${regList.length}<span class="text-xs font-normal ml-0.5">名</span></div>
+          </div>
+          <div class="bg-slate-700/60 border border-slate-500/40 px-3.5 py-2 rounded-lg text-center">
+            <div class="text-[10px] text-slate-300 font-bold">登録抹消</div>
+            <div class="text-lg font-black num text-sky-300">${deregList.length}<span class="text-xs font-normal ml-0.5">名</span></div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('tx-reg-count').textContent = `${regList.length}名`;
+      document.getElementById('tx-dereg-count').textContent = `${deregList.length}名`;
+
+      const renderRows = (list, emptyMsg, isAllHistory) => {
+        if (list.length === 0) {
+          return `<tr><td colspan="6" class="py-10 text-center text-slate-400 font-bold">${escapeHtml(emptyMsg)}</td></tr>`;
+        }
+        return list.map(item => {
+          const roleBadge = item.type === 'pitching'
+            ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-800">投手</span>`
+            : `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800">野手</span>`;
+          const badgesHtml = item.badges.map(b =>
+            `<span class="inline-block px-2 py-0.5 rounded border text-[11px] font-bold mr-1 ${b.cls}">${escapeHtml(b.text)}</span>`
+          ).join('');
+          const dateTag = isAllHistory && item._txDate
+            ? `<span class="text-[10px] font-mono text-slate-400 mr-1.5">[${escapeHtml(item._txDate.slice(5))}]</span>`
+            : '';
+
+          return `
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-2.5 px-3 font-bold text-slate-800">
+                ${dateTag}${renderLeagueBadge(item.league)}${escapeHtml(item.team)}
+              </td>
+              <td class="py-2.5 px-2.5 text-center">${roleBadge}</td>
+              <td class="py-2.5 px-2.5 text-xs text-slate-600">${escapeHtml(item.benchRole)}</td>
+              <td class="py-2.5 px-3 font-bold">
+                <button onclick="openPlayerModal('${escapeAttr(item.name)}', '${item.type}', '${escapeAttr(item.team)}')" class="text-blue-700 hover:text-blue-900 hover:underline font-bold text-left">
+                  ${escapeHtml(item.name)}
+                </button>
+                ${item.playerId ? `<span class="ml-1 text-[10px] font-mono text-slate-400">${escapeHtml(item.playerId)}</span>` : ''}
+              </td>
+              <td class="py-2.5 px-2 text-right num text-xs text-slate-600">${item.age !== '-' ? `${escapeHtml(item.age)}歳` : '-'}</td>
+              <td class="py-2.5 px-3">${badgesHtml}</td>
+            </tr>
+          `;
+        }).join('');
+      };
+
+      const isAllHistory = selectedVal === 'ALL_HISTORY';
+      document.getElementById('tx-reg-tbody').innerHTML = renderRows(regList, '本日の出場選手登録はありません', isAllHistory);
+      document.getElementById('tx-dereg-tbody').innerHTML = renderRows(deregList, '本日の登録抹消はありません', isAllHistory);
+    }
+
+    // =========================================================================
+    // 9. タブ1：順位表・ダッシュボード描画
     // =========================================================================
     function setLeaderLeague(lg) {
       leaderLeague = lg;
@@ -1794,7 +3100,7 @@
     }
 
     // =========================================================================
-    // 7. タブ2：個人打撃成績テーブル
+    // 10. タブ2：個人打撃成績テーブル
     // =========================================================================
     const BAT_COLUMNS = [
       { key: '_rank', label: '順位', align: 'center', sortable: false },
@@ -1942,7 +3248,7 @@
     }
 
     // =========================================================================
-    // 8. タブ3：個人投手成績テーブル
+    // 11. タブ3：個人投手成績テーブル
     // =========================================================================
     const PIT_COLUMNS = [
       { key: '_rank', label: '順位', align: 'center', sortable: false },
@@ -2089,7 +3395,7 @@
     }
 
     // =========================================================================
-    // 9. タブ4：試合結果・ボックススコア ＆ 配球チャート描画（SVG）
+    // 12. タブ4：試合結果・ボックススコア ＆ 配球チャート描画（SVG）
     // =========================================================================
     function openGameDetail(gameId) {
       selectedGameId = gameId;
@@ -2901,7 +4207,7 @@
     }
 
     // =========================================================================
-    // 10. タブ5：選手コンディション・育成状況（ID / 複合キー分離対応）
+    // 13. タブ6：選手コンディション・育成状況
     // =========================================================================
     function renderConditionTable() {
       const tbody = document.getElementById('condition-tbody');
@@ -3047,7 +4353,7 @@
     }
 
     // =========================================================================
-    // 11. 選手詳細モーダル（ID照合 ＋ 複合キーフォールバック ＋ 二刀流タブ切替）
+    // 14. 選手詳細モーダル
     // =========================================================================
     function renderAbilityCardItem(label, rawVal) {
       const info = getAbilityRankInfo(rawVal);
@@ -3069,7 +4375,7 @@
 
     function renderBatterMasterSection(master) {
       if (!master) {
-        return `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-500">※野手マスタデータ未登録（複合キーフォールバックで試合成績を表示しています）</div>`;
+        return `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-500">※野手マスタデータ未取得（野手マスタCSVを読み込むと能力が表示されます）</div>`;
       }
 
       const abilities = [
@@ -3136,7 +4442,7 @@
 
     function renderPitcherMasterSection(master) {
       if (!master) {
-        return `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-500">※投手マスタデータ未登録（複合キーフォールバックで登板成績を表示しています）</div>`;
+        return `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-500">※投手マスタデータ未取得（投手マスタCSVを読み込むと能力が表示されます）</div>`;
       }
 
       const speed = strVal(master['球速']);
@@ -3197,7 +4503,6 @@
       `;
     }
 
-    // 選手モーダルを開く（ID照合 ＋ 複合キーフォールバック ＋ 二刀流自動検知）
     function openPlayerModal(playerName, type, teamHint = '') {
       const cleanName = strVal(playerName);
       const cleanTeam = strVal(teamHint);
@@ -3213,7 +4518,6 @@
         pitUid
       };
 
-      // 同一球団・同一選手名で野手・投手の両方のマスタまたは試合成績が存在するか判定
       const batMaster = findPlayerMaster(cleanName, 'batting', cleanTeam);
       const pitMaster = findPlayerMaster(cleanName, 'pitching', cleanTeam);
       const hasBatData = Boolean(batMaster) || DB.batting_game.some(r => r._uid === batUid || (strVal(r['選手名']) === cleanName && doesTeamMatch(r['チーム'], cleanTeam)));
@@ -3224,6 +4528,11 @@
         switcher.classList.remove('hidden');
       } else {
         switcher.classList.add('hidden');
+      }
+
+      const jumpBtn = document.getElementById('pm-jump-analytics-btn');
+      if (jumpBtn) {
+        jumpBtn.classList.toggle('hidden', DB.pitch_log.length === 0);
       }
 
       renderPlayerModalContent();
@@ -3242,7 +4551,6 @@
       const body = document.getElementById('pm-body');
       document.getElementById('pm-name').textContent = playerName;
 
-      // 二刀流タブのアクティブスタイル更新
       const btnBat = document.getElementById('pm-tab-batting');
       const btnPit = document.getElementById('pm-tab-pitching');
       if (activeType === 'batting') {
@@ -3285,7 +4593,6 @@
         if (master?.['成長タイプ']) profParts.push(`成長:${master['成長タイプ']}`);
         subProfileEl.textContent = profParts.join(' / ');
 
-        // 試合ログも _uid（または 球団＋選手名）で厳密に抽出
         const gameLogs = filterBySeason(DB.batting_game)
           .filter(r => r._uid === batUid || (strVal(r['選手名']) === playerName && doesTeamMatch(r['チーム'], finalTeam)))
           .sort((a, b) => {
@@ -3294,7 +4601,6 @@
             return db.localeCompare(da);
           });
 
-        // 育成ログも野手区分(_uid または 対象シート=野手マスタ)のみ抽出
         const devLogs = DB.player_development_game
           .filter(r => r._uid === batUid || (strVal(r['選手名']) === playerName && doesTeamMatch(r['チーム'], finalTeam) && !strVal(r['対象シート']).includes('投手')))
           .sort((a, b) => {
@@ -3387,7 +4693,6 @@
         if (master?.['成長タイプ']) profParts.push(`成長:${master['成長タイプ']}`);
         subProfileEl.textContent = profParts.join(' / ');
 
-        // 登板ログも _uid（または 球団＋投手名）で厳密に抽出
         const gameLogs = filterBySeason(DB.pitching_game)
           .filter(r => r._uid === pitUid || (strVal(r['投手名']) === playerName && doesTeamMatch(r['チーム'], finalTeam)))
           .sort((a, b) => {
@@ -3396,7 +4701,6 @@
             return db.localeCompare(da);
           });
 
-        // 育成ログも投手区分(_uid または 対象シート=投手マスタ)のみ抽出
         const devLogs = DB.player_development_game
           .filter(r => r._uid === pitUid || (strVal(r['選手名']) === playerName && doesTeamMatch(r['チーム'], finalTeam) && strVal(r['対象シート']).includes('投手')))
           .sort((a, b) => {
@@ -3505,10 +4809,9 @@
     }
 
     // =========================================================================
-    // 12. 設定モーダル・ユーティリティ関数
+    // 15. データ状況モーダル・ユーティリティ関数
     // =========================================================================
     function openSettingsModal() {
-      document.getElementById('settings-gas-url').value = GAS_URL;
       updateSettingsCounts();
       document.getElementById('settings-modal').classList.remove('hidden');
       lucide.createIcons();
@@ -3516,16 +4819,6 @@
 
     function closeSettingsModal() {
       document.getElementById('settings-modal').classList.add('hidden');
-    }
-
-    function updateGasUrlAndReload() {
-      const val = document.getElementById('settings-gas-url').value.trim();
-      if (val) {
-        GAS_URL = val;
-        localStorage.setItem('baseball_hub_gas_url', GAS_URL);
-        closeSettingsModal();
-        loadAllData(true);
-      }
     }
 
     function updateSettingsCounts() {
@@ -3585,6 +4878,16 @@
       document.getElementById('error-banner').classList.add('hidden');
     }
 
+    function showMasterInfoBanner(msg) {
+      const banner = document.getElementById('master-info-banner');
+      document.getElementById('master-info-text').textContent = msg;
+      banner.classList.remove('hidden');
+    }
+
+    function hideMasterInfoBanner() {
+      document.getElementById('master-info-banner').classList.add('hidden');
+    }
+
     function setDataSourceBadge(text, color) {
       const el = document.getElementById('data-source-badge');
       el.textContent = text;
@@ -3639,7 +4942,7 @@
     }
 
     // =========================================================================
-    // 13. エントリーポイント
+    // 16. エントリーポイント
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
