@@ -940,6 +940,10 @@
     let pitSort = { key: '防御率', dir: 'asc' };
 
     let selectedGameId = null;
+    // ★ pitch_log 遅延読み込み（Lazy Load）状態管理
+    const loadedPitchLogGameIds = new Set();
+    let isAllPitchLogLoaded = false;
+    let pitchLogLoadingPromise = null;
 
     let analyticsMode = 'batting';
     let analyticsHeatmapMetric = 'rate';
@@ -1218,6 +1222,64 @@
     }
 
     // =========================================================================
+    // 2.8 ブラウザ側キャッシュ（IndexedDB）ヘルパー（2回目以降 0.1秒表示）
+    // =========================================================================
+    const IDB_NAME = 'baseball_hub_cache_v1';
+    const IDB_STORE = 'db_snapshot';
+    const IDB_KEY = 'latest_main_db';
+
+    function openHubIDB() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) return resolve(null);
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = e => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = e => resolve(e.target.result);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    async function saveDbToIDB() {
+      try {
+        const db = await openHubIDB();
+        if (!db) return;
+        const payload = {
+          savedAt: new Date().toISOString(),
+          dbData: DB,
+          loadedPitchLogGameIds: Array.from(loadedPitchLogGameIds),
+          isAllPitchLogLoaded
+        };
+        await new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put(payload, IDB_KEY);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      } catch (e) {
+        console.warn('IndexedDB save skipped:', e);
+      }
+    }
+
+    async function loadDbFromIDB() {
+      try {
+        const db = await openHubIDB();
+        if (!db) return null;
+        return await new Promise(resolve => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).get(IDB_KEY);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // =========================================================================
     // 3. データアダプター層
     // =========================================================================
     function normalizeTableName(rawName) {
@@ -1298,6 +1360,24 @@
     }
 
     async function loadAllData(isManualRefresh = false) {
+      // ★ 通常起動時（再取得ボタンを押していない時）は IndexedDB キャッシュから 0.1秒で表示
+      if (!isManualRefresh) {
+        const cached = await loadDbFromIDB();
+        if (cached && cached.dbData && Array.isArray(cached.dbData.games) && cached.dbData.games.length > 0) {
+          TABLE_NAMES.forEach(t => {
+            DB[t] = Array.isArray(cached.dbData[t]) ? cached.dbData[t] : [];
+          });
+          loadedPitchLogGameIds.clear();
+          (cached.loadedPitchLogGameIds || []).forEach(id => loadedPitchLogGameIds.add(id));
+          isAllPitchLogLoaded = Boolean(cached.isAllPitchLogLoaded);
+
+          setDataSourceBadge('CACHE (IndexedDB)', 'amber');
+          initializeAppAfterDataLoad();
+          showLoading(false);
+          return;
+        }
+      }
+
       showLoading(true, 'GAS APIから最新データを取得中...', '公式記録DBと選手マスタ・公示データを同期しています');
       hideErrorBanner();
       hideMasterInfoBanner();
@@ -1305,9 +1385,14 @@
       if (refreshIcon) refreshIcon.classList.add('animate-spin');
 
       TABLE_NAMES.forEach(t => DB[t] = []);
+      loadedPitchLogGameIds.clear();
+      isAllPitchLogLoaded = false;
 
       try {
-        const recordTask = fetch(RECORD_GAS_URL, { method: 'GET', redirect: 'follow' })
+        // ★ 初回起動時は巨大な pitch_log を除外して超高速で読み込む
+        const recUrl = new URL(RECORD_GAS_URL);
+        recUrl.searchParams.set('excludePitchLog', '1');
+        const recordTask = fetch(recUrl.toString(), { method: 'GET', redirect: 'follow' })
           .then(async res => {
             if (!res.ok) throw new Error(`記録DB HTTPエラー: ${res.status}`);
             return res.json();
@@ -1342,6 +1427,7 @@
         }
 
         initializeAppAfterDataLoad();
+        saveDbToIDB();
       } catch (err) {
         console.error(err);
         showErrorBanner(`API取得エラー: ${err.message}`);
@@ -1351,6 +1437,80 @@
         showLoading(false);
         if (refreshIcon) refreshIcon.classList.remove('animate-spin');
       }
+    }
+
+    // ★ 指定した1試合分の pitch_log だけをオンデマンド取得して DB.pitch_log にマージ
+    async function ensureGamePitchLogLoaded(gameId) {
+      const gid = strVal(gameId);
+      if (!gid || isAllPitchLogLoaded || loadedPitchLogGameIds.has(gid)) return true;
+
+      try {
+        const url = new URL(RECORD_GAS_URL);
+        url.searchParams.set('sheet', 'pitch_log');
+        url.searchParams.set('gameId', gid);
+        url.searchParams.set('skipMaster', '1');
+
+        const res = await fetch(url.toString(), { method: 'GET', redirect: 'follow' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        const rows = coerceToObjectArray(json?.data?.pitch_log || []);
+
+        const otherRows = DB.pitch_log.filter(r => strVal(r.game_id) !== gid);
+        rows.forEach(p => {
+          const batterName = strVal(p['打者名'] ?? p['打者']);
+          const pitcherName = strVal(p['投手名'] ?? p['投手']);
+          p._batterUid = batterName ? resolvePlayerUid(batterName, 'batting', strVal(p['攻撃チーム'])) : '';
+          p._pitcherUid = pitcherName ? resolvePlayerUid(pitcherName, 'pitching', strVal(p['守備チーム'])) : '';
+        });
+        DB.pitch_log = otherRows.concat(rows);
+        loadedPitchLogGameIds.add(gid);
+        saveDbToIDB();
+        return true;
+      } catch (err) {
+        console.warn('pitch_log lazy load failed:', err);
+        return false;
+      }
+    }
+
+    // ★ 「配球・コース分析」タブ用：全試合分の pitch_log を遅延一括取得
+    async function ensureAllPitchLogsLoaded() {
+      if (isAllPitchLogLoaded) return true;
+      if (pitchLogLoadingPromise) return pitchLogLoadingPromise;
+
+      pitchLogLoadingPromise = (async () => {
+        showLoading(true, '全試合の1球プレイログを取得中...', '初回のみヒートマップ・左右別分析用データを読み込んでいます');
+        try {
+          const url = new URL(RECORD_GAS_URL);
+          url.searchParams.set('sheet', 'pitch_log');
+          url.searchParams.set('skipMaster', '1');
+
+          const res = await fetch(url.toString(), { method: 'GET', redirect: 'follow' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const json = await res.json();
+          const rows = coerceToObjectArray(json?.data?.pitch_log || []);
+
+          rows.forEach(p => {
+            const batterName = strVal(p['打者名'] ?? p['打者']);
+            const pitcherName = strVal(p['投手名'] ?? p['投手']);
+            p._batterUid = batterName ? resolvePlayerUid(batterName, 'batting', strVal(p['攻撃チーム'])) : '';
+            p._pitcherUid = pitcherName ? resolvePlayerUid(pitcherName, 'pitching', strVal(p['守備チーム'])) : '';
+          });
+
+          DB.pitch_log = rows;
+          isAllPitchLogLoaded = true;
+          saveDbToIDB();
+          return true;
+        } catch (err) {
+          console.error(err);
+          showErrorBanner(`1球ログ（pitch_log）の取得に失敗しました: ${err.message}`);
+          return false;
+        } finally {
+          showLoading(false);
+          pitchLogLoadingPromise = null;
+        }
+      })();
+
+      return pitchLogLoadingPromise;
     }
 
     // =========================================================================
@@ -2069,10 +2229,13 @@
       renderAnalyticsDashboard();
     }
 
-    function jumpToPlayerAnalytics() {
+    async function jumpToPlayerAnalytics() {
       const { playerName, teamHint, activeType } = currentModalContext;
       closePlayerModal();
       switchTab('analytics');
+      if (!isAllPitchLogLoaded) {
+        await ensureAllPitchLogsLoaded();
+      }
       setAnalyticsMode(activeType);
 
       const lg = getTeamLeague(teamHint);
@@ -2958,6 +3121,12 @@
           btn.classList.add('border-transparent', 'text-slate-300');
         }
       });
+
+      if (tabName === 'analytics' && !isAllPitchLogLoaded) {
+        ensureAllPitchLogsLoaded().then(() => {
+          onAnalyticsFilterChange(true);
+        });
+      }
       lucide.createIcons();
     }
 
@@ -3900,11 +4069,16 @@
     // =========================================================================
     // 12. タブ4：試合結果・ボックススコア ＆ 配球チャート・走塁/けん制イベント明記
     // =========================================================================
-    function openGameDetail(gameId) {
+    async function openGameDetail(gameId) {
       selectedGameId = gameId;
       switchTab('games');
       renderGamesList();
-      renderBoxScore(gameId);
+      if (!isAllPitchLogLoaded && !loadedPitchLogGameIds.has(strVal(gameId))) {
+        await ensureGamePitchLogLoaded(gameId);
+        if (selectedGameId === gameId) renderBoxScore(gameId);
+      } else {
+        renderBoxScore(gameId);
+      }
     }
 
     function renderGamesList() {
@@ -3980,9 +4154,13 @@
       renderBoxScore(selectedGameId);
     }
 
-    function selectGameInList(gid) {
+    async function selectGameInList(gid) {
       selectedGameId = gid;
       renderGamesList();
+      if (!isAllPitchLogLoaded && !loadedPitchLogGameIds.has(strVal(gid))) {
+        await ensureGamePitchLogLoaded(gid);
+        if (selectedGameId === gid) renderBoxScore(gid);
+      }
     }
 
     function renderBoxScore(gameId) {
@@ -5106,7 +5284,7 @@
 
       const jumpBtn = document.getElementById('pm-jump-analytics-btn');
       if (jumpBtn) {
-        jumpBtn.classList.toggle('hidden', DB.pitch_log.length === 0);
+        jumpBtn.classList.remove('hidden');
       }
 
       renderPlayerModalContent();
